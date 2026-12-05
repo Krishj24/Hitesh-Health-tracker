@@ -1,3 +1,4 @@
+import { requireUserId } from "@/lib/auth";
 import { todayStr } from "@/lib/date";
 import { ensureSchema, sql, type Dose, type Med, type Reading } from "@/lib/db";
 import { doseState, getTargets } from "@/lib/queries";
@@ -8,12 +9,14 @@ export const dynamic = "force-dynamic";
 /** One CSV with both the readings and the dose log, ready for Excel or printing. */
 export async function GET() {
   await ensureSchema();
+  const uid = await requireUserId();
   const targets = await getTargets();
   const today = todayStr();
 
-  const readings = (await sql`SELECT * FROM readings ORDER BY taken_at`) as Reading[];
-  const meds = (await sql`SELECT * FROM meds ORDER BY slot_time, name`) as Med[];
-  const doses = (await sql`SELECT * FROM doses`) as Dose[];
+  const readings = (await sql`SELECT * FROM readings WHERE user_id = ${uid} ORDER BY taken_at`) as Reading[];
+  const meds = (await sql`SELECT * FROM meds WHERE user_id = ${uid} ORDER BY slot_time, name`) as Med[];
+  const doses = (await sql`
+    SELECT d.* FROM doses d JOIN meds m ON m.id = d.med_id WHERE m.user_id = ${uid}`) as Dose[];
   const byKey = new Map(doses.map((d) => [`${d.med_id}|${d.dose_date}`, d]));
 
   const lines: string[] = [];

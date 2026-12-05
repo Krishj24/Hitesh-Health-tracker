@@ -103,6 +103,34 @@ async function migrate() {
       key   TEXT PRIMARY KEY,
       value TEXT NOT NULL
     )`;
+
+  // --- accounts: every reading, medicine and setting belongs to one user ---
+  await sql`
+    CREATE TABLE IF NOT EXISTS users (
+      id            SERIAL PRIMARY KEY,
+      username      TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS sessions (
+      token_hash TEXT PRIMARY KEY,
+      user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TIMESTAMPTZ NOT NULL
+    )`;
+  // Rows logged before accounts existed have user_id NULL; the first account
+  // created claims them (see signUp in app/login/page.tsx).
+  await sql`ALTER TABLE readings ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE CASCADE`;
+  await sql`ALTER TABLE meds ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE CASCADE`;
+  await sql`CREATE INDEX IF NOT EXISTS readings_user_kind_time ON readings (user_id, kind, taken_at DESC)`;
+  await sql`CREATE INDEX IF NOT EXISTS meds_user ON meds (user_id)`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS user_settings (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      key     TEXT NOT NULL,
+      value   TEXT NOT NULL,
+      PRIMARY KEY (user_id, key)
+    )`;
 }
 
 export type Kind = "bp" | "sugar" | "spo2";

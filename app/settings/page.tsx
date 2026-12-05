@@ -1,13 +1,22 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import PageHeader from "@/components/PageHeader";
 import { ProfileForm, TargetsForm } from "@/components/SettingsForms";
+import { currentUser, endSession } from "@/lib/auth";
 import { TZ } from "@/lib/date";
 import { getProfile, getTargets } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
+async function signOut() {
+  "use server";
+  await endSession();
+  redirect("/login");
+}
+
 export default async function SettingsPage() {
+  const user = await currentUser();
   const [profile, targets] = await Promise.all([getProfile(), getTargets()]);
 
   return (
@@ -19,10 +28,20 @@ export default async function SettingsPage() {
         <TargetsForm targets={targets} />
 
         <div className="card space-y-3 p-4 text-sm">
+          <p className="font-semibold">Account</p>
+          <p className="text-slate-500">
+            Signed in as <strong>{user?.username}</strong>. Only you can see these records.
+          </p>
+          <form action={signOut}>
+            <button className="btn-ghost w-full">Sign out</button>
+          </form>
+        </div>
+
+        <div className="card space-y-3 p-4 text-sm">
           <p className="font-semibold">Your data</p>
           <p className="text-slate-500">
-            Everything is stored in the Postgres database attached to this deployment, so every
-            phone, tablet and computer that opens this link sees the same records.
+            Everything is stored in the Postgres database attached to this deployment. Sign in
+            on any phone, tablet or computer to see the same records.
           </p>
           <p className="text-slate-500">
             Times are recorded in <strong>{TZ}</strong>. Change it by setting the{" "}

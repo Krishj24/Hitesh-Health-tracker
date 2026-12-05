@@ -14,6 +14,7 @@ const TABS = [
 
 export default function Nav() {
   const pathname = usePathname();
+  if (pathname === "/login") return null;
 
   return (
     <nav

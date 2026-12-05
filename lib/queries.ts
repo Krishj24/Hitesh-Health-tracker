@@ -1,12 +1,14 @@
 import "server-only";
 
 import { addDays, lastNDays, todayStr } from "./date";
+import { requireUserId } from "./auth";
 import { ensureSchema, sql, type Dose, type Kind, type Med, type Reading } from "./db";
 import { DEFAULT_TARGETS, type Targets } from "./ranges";
 
 export async function getSettings(): Promise<Record<string, string>> {
   await ensureSchema();
-  const rows = (await sql`SELECT key, value FROM settings`) as { key: string; value: string }[];
+  const uid = await requireUserId();
+  const rows = (await sql`SELECT key, value FROM user_settings WHERE user_id = ${uid}`) as { key: string; value: string }[];
   return Object.fromEntries(rows.map((r) => [r.key, r.value]));
 }
 
@@ -32,27 +34,30 @@ export async function getProfile() {
 
 export async function readingsOn(day: string): Promise<Reading[]> {
   await ensureSchema();
+  const uid = await requireUserId();
   return (await sql`
-    SELECT * FROM readings WHERE taken_at LIKE ${day + "%"}
+    SELECT * FROM readings WHERE user_id = ${uid} AND taken_at LIKE ${day + "%"}
     ORDER BY taken_at DESC, id DESC`) as Reading[];
 }
 
 export async function readingsSince(day: string, kind?: Kind): Promise<Reading[]> {
   await ensureSchema();
+  const uid = await requireUserId();
   if (kind) {
     return (await sql`
-      SELECT * FROM readings WHERE taken_at >= ${day} AND kind = ${kind}
+      SELECT * FROM readings WHERE user_id = ${uid} AND taken_at >= ${day} AND kind = ${kind}
       ORDER BY taken_at DESC, id DESC LIMIT 1000`) as Reading[];
   }
   return (await sql`
-    SELECT * FROM readings WHERE taken_at >= ${day}
+    SELECT * FROM readings WHERE user_id = ${uid} AND taken_at >= ${day}
     ORDER BY taken_at DESC, id DESC LIMIT 1000`) as Reading[];
 }
 
 export async function latestReadings(): Promise<Partial<Record<Kind, Reading>>> {
   await ensureSchema();
+  const uid = await requireUserId();
   const rows = (await sql`
-    SELECT DISTINCT ON (kind) * FROM readings
+    SELECT DISTINCT ON (kind) * FROM readings WHERE user_id = ${uid}
     ORDER BY kind, taken_at DESC, id DESC`) as Reading[];
   return Object.fromEntries(rows.map((r) => [r.kind, r]));
 }
@@ -61,29 +66,36 @@ export async function latestReadings(): Promise<Partial<Record<Kind, Reading>>> 
 
 export async function scheduledFor(day: string): Promise<Med[]> {
   await ensureSchema();
+  const uid = await requireUserId();
   return (await sql`
     SELECT * FROM meds
-    WHERE active = true AND start_date <= ${day}
+    WHERE user_id = ${uid} AND active = true AND start_date <= ${day}
       AND (end_date IS NULL OR end_date >= ${day})
     ORDER BY slot_time, name`) as Med[];
 }
 
 export async function allMeds(): Promise<Med[]> {
   await ensureSchema();
+  const uid = await requireUserId();
   return (await sql`
-    SELECT * FROM meds ORDER BY active DESC, slot_time, name`) as Med[];
+    SELECT * FROM meds WHERE user_id = ${uid} ORDER BY active DESC, slot_time, name`) as Med[];
 }
 
 export async function dosesOn(day: string): Promise<Record<number, Dose>> {
   await ensureSchema();
-  const rows = (await sql`SELECT * FROM doses WHERE dose_date = ${day}`) as Dose[];
+  const uid = await requireUserId();
+  const rows = (await sql`
+    SELECT d.* FROM doses d JOIN meds m ON m.id = d.med_id
+    WHERE m.user_id = ${uid} AND d.dose_date = ${day}`) as Dose[];
   return Object.fromEntries(rows.map((d) => [d.med_id, d]));
 }
 
 export async function dosesBetween(from: string, to: string): Promise<Dose[]> {
   await ensureSchema();
+  const uid = await requireUserId();
   return (await sql`
-    SELECT * FROM doses WHERE dose_date >= ${from} AND dose_date <= ${to}`) as Dose[];
+    SELECT d.* FROM doses d JOIN meds m ON m.id = d.med_id
+    WHERE m.user_id = ${uid} AND d.dose_date >= ${from} AND d.dose_date <= ${to}`) as Dose[];
 }
 
 export type DoseStatus = "taken" | "skipped" | "due" | "pending" | "missed" | "upcoming" | "sos";
