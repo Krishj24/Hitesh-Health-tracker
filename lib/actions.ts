@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 
 import { addDays, nowStamp, todayStr } from "./date";
-import { requireUserId } from "./auth";
+import { redirect } from "next/navigation";
+
+import { endSession, requireUserId } from "./auth";
 import { ensureSchema, sql } from "./db";
 import { DEFAULT_TARGETS } from "./ranges";
 
@@ -221,4 +223,11 @@ export async function resetTargets(): Promise<Result> {
   await sql`DELETE FROM user_settings WHERE user_id = ${uid} AND key = ANY(${keys})`;
   refresh();
   return { ok: true, message: "Back to the default bands." };
+}
+
+// --- session ----------------------------------------------------------------
+
+export async function signOut() {
+  await endSession();
+  redirect("/login");
 }
