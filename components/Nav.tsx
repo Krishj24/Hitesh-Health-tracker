@@ -18,31 +18,35 @@ export default function Nav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95
-                 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      className="fixed inset-x-0 bottom-0 z-40 px-3"
+      style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 0.75rem)" }}
     >
-      <div className="mx-auto flex max-w-2xl">
+      <div
+        className="mx-auto flex max-w-md items-center rounded-[30px] bg-white/85 p-1.5 ring-1 ring-black/5
+                   backdrop-blur-xl dark:bg-slate-900/85 dark:ring-white/10"
+        style={{ boxShadow: "0 12px 40px -12px rgba(15,23,42,0.28)" }}
+      >
         {TABS.map((tab) => {
-          const active =
-            tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
+          const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
           const isLog = tab.href === "/log";
           return (
             <Link
               key={tab.href}
               href={tab.href}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-xs font-medium transition ${
+              className={`press flex flex-1 flex-col items-center gap-1 rounded-3xl py-2 text-[11px] font-medium ${
                 active
-                  ? "text-teal-600 dark:text-teal-400"
+                  ? "bg-slate-100 text-teal-700 dark:bg-slate-800 dark:text-teal-300"
                   : "text-slate-500 hover:text-slate-800 dark:text-slate-500 dark:hover:text-slate-300"
               }`}
             >
               <span
                 className={
                   isLog
-                    ? "flex h-8 w-8 items-center justify-center rounded-full bg-teal-600 text-white shadow-sm"
-                    : "flex h-8 w-8 items-center justify-center"
+                    ? "flex h-7 w-7 items-center justify-center rounded-full bg-teal-600 text-white shadow-sm"
+                    : `flex h-7 w-7 items-center justify-center transition-transform duration-300 ${
+                        active ? "scale-110" : ""
+                      }`
                 }
               >
                 <svg
@@ -61,7 +65,7 @@ export default function Nav() {
             </Link>
           );
         })}
-        <div className="flex items-center border-l border-slate-200 pl-2 dark:border-slate-800">
+        <div className="flex items-center pl-1">
           <ThemeToggle />
         </div>
       </div>

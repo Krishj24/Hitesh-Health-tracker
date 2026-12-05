@@ -72,7 +72,7 @@ export default async function Dashboard() {
           <button
             aria-label="Sign out"
             title="Sign out"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200
+            className="flex h-10 w-10 items-center justify-center rounded-2xl border-0 shadow-sm press
                        bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -83,7 +83,7 @@ export default async function Dashboard() {
         <Link
           href="/settings"
           aria-label="Settings"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200
+          className="flex h-10 w-10 items-center justify-center rounded-2xl border-0 shadow-sm press
                      bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -94,10 +94,12 @@ export default async function Dashboard() {
         </div>
       </header>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <VitalCard kind="bp" reading={latest.bp} targets={targets} />
-        <VitalCard kind="sugar" reading={latest.sugar} targets={targets} />
-        <VitalCard kind="spo2" reading={latest.spo2} targets={targets} />
+      <section className="panel">
+        <div className="stagger grid grid-cols-2 gap-2.5">
+          <VitalCard kind="bp" reading={latest.bp} targets={targets} wide />
+          <VitalCard kind="sugar" reading={latest.sugar} targets={targets} />
+          <VitalCard kind="spo2" reading={latest.spo2} targets={targets} />
+        </div>
       </section>
 
       <Link href="/log" className="btn-primary mt-3 w-full">

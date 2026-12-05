@@ -47,7 +47,7 @@ export default function Guide({ autoOpen }: { autoOpen: boolean }) {
         onClick={() => setOpen(true)}
         aria-label="How to use this app"
         title="How to use this app"
-        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200
+        className="flex h-10 w-10 items-center justify-center rounded-2xl border-0 shadow-sm press
                    bg-white text-lg font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-900"
       >
         ?
@@ -55,14 +55,14 @@ export default function Guide({ autoOpen }: { autoOpen: boolean }) {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center"
+          className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center"
           onClick={close}
           role="dialog"
           aria-modal="true"
           aria-label="How to use this app"
         >
           <div
-            className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl
+            className="sheet-up max-h-[85vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-xl
                        dark:bg-slate-900"
             onClick={(e) => e.stopPropagation()}
           >
