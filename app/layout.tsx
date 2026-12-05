@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Vitals monitor",
   description: "Daily vitals and medicine tracker.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Vitals", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Vitals monitor", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Vitals monitor",
-    short_name: "Vitals",
+    short_name: "Vitals monitor",
     description: "Daily vitals and medicine tracker.",
     start_url: "/",
     display: "standalone",
