@@ -231,3 +231,12 @@ export async function signOut() {
   await endSession();
   redirect("/login");
 }
+
+export async function markGuideSeen() {
+  await ensureSchema();
+  const uid = await requireUserId();
+  await sql`
+    INSERT INTO user_settings (user_id, key, value) VALUES (${uid}, 'guide_seen', '1')
+    ON CONFLICT (user_id, key) DO UPDATE SET value = '1'`;
+  revalidatePath("/", "layout");
+}

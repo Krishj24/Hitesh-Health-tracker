@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import Guide from "@/components/Guide";
 import DoseList, { type DoseItem } from "@/components/DoseList";
 import VitalCard from "@/components/VitalCard";
 import { signOut } from "@/lib/actions";
@@ -8,6 +9,7 @@ import {
   doseState,
   dosesOn,
   getProfile,
+  getSettings,
   getTargets,
   latestReadings,
   scheduledFor,
@@ -20,8 +22,9 @@ export default async function Dashboard() {
   const today = todayStr();
   const timeNow = nowTime();
 
-  const [profile, targets, latest, meds, doses, unmarked] = await Promise.all([
+  const [profile, settings, targets, latest, meds, doses, unmarked] = await Promise.all([
     getProfile(),
+    getSettings(),
     getTargets(),
     latestReadings(),
     scheduledFor(today),
@@ -64,6 +67,7 @@ export default async function Dashboard() {
           </p>
         </div>
         <div className="flex gap-2">
+        <Guide autoOpen={settings.guide_seen !== "1"} />
         <form action={signOut}>
           <button
             aria-label="Sign out"
