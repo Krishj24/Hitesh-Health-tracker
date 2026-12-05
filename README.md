@@ -4,8 +4,8 @@ A phone-first web app for recovery at home: blood pressure, sugar and oxygen
 readings with date, time and remarks, plus a daily medicine checklist that you
 can edit as the prescription changes.
 
-Next.js on Vercel, Neon Postgres for storage. Every device that opens the link
-sees the same data.
+Next.js on Vercel, Neon Postgres for storage. Sign in on any device to see your
+own data.
 
 ---
 
@@ -28,12 +28,21 @@ sees the same data.
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `NEXT_PUBLIC_APP_TZ` | `Asia/Kolkata` | Timezone that dates and times are recorded in. |
-| `APP_PIN` | *(unset)* | Leave unset and the app is open to anyone with the link. Set it (e.g. `4821`) and everyone must type that code once per device, then stays signed in for 30 days. |
+| `SIGNUP_CODE` | *(unset)* | Leave unset and anyone with the link can create an account. Set it (e.g. `family2026`) and new accounts must enter this code. |
 
 Add either under **Settings → Environment Variables**, then redeploy.
 
-> As deployed, there is no login. Anyone who has the URL — or is handed the phone —
-> can read and edit these records. If that matters later, set `APP_PIN`.
+## Accounts
+
+Every person has their own username and password, and sees only their own
+readings, medicines and settings.
+
+- **Register Hitesh's account first.** Everything logged before accounts existed
+  is assigned to the first account created.
+- Others open the same link and tap **Create an account**. If you set
+  `SIGNUP_CODE`, share that code with them.
+- **Settings → Sign out** ends the session on that device.
+- Passwords are stored hashed (scrypt); sessions last 30 days.
 
 ## Run it locally
 
@@ -89,6 +98,8 @@ those in.
 | `app/history/` | Readings, averages, adherence |
 | `app/settings/` | Patient details and target ranges |
 | `app/api/export/` | CSV download |
+| `lib/auth.ts` | Passwords, sessions, who is signed in |
+| `app/login/` | Sign in / create account |
 | `lib/db.ts` | Neon connection and the schema, created on first use |
 | `lib/queries.ts` | All reads |
 | `lib/actions.ts` | All writes (server actions) |
