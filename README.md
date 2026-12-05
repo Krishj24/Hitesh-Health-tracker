@@ -1,6 +1,6 @@
-# Post-op care
+# Vitals monitor
 
-A phone-first web app for recovery at home: blood pressure, sugar and oxygen
+A phone-first web app for tracking your own vitals: blood pressure, sugar and oxygen
 readings with date, time and remarks, plus a daily medicine checklist that you
 can edit as the prescription changes.
 

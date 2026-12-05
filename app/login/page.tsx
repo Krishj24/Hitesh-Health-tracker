@@ -84,7 +84,7 @@ export default async function LoginPage({
 
   return (
     <div className="flex min-h-[70vh] flex-col justify-center">
-      <h1 className="text-2xl font-bold">Post-op care</h1>
+      <h1 className="text-2xl font-bold">Vitals monitor</h1>
       <p className="mt-1 text-sm text-slate-500">
         {signup ? "Create your own account. Your records stay private to you." : "Sign in to your records."}
       </p>

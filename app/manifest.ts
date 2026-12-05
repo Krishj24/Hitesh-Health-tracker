@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Post-op care",
-    short_name: "Care",
-    description: "Daily vitals and medicine tracker for recovery at home.",
+    name: "Vitals monitor",
+    short_name: "Vitals",
+    description: "Daily vitals and medicine tracker.",
     start_url: "/",
     display: "standalone",
     background_color: "#f1f5f9",

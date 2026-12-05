@@ -4,10 +4,10 @@ import Nav from "@/components/Nav";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Post-op care",
-  description: "Daily vitals and medicine tracker for recovery at home.",
+  title: "Vitals monitor",
+  description: "Daily vitals and medicine tracker.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Care", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Vitals", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
